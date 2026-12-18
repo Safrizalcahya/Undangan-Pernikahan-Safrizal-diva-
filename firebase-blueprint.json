@@ -1,0 +1,288 @@
+{
+  "entities": {
+    "WeddingInvitation": {
+      "title": "WeddingInvitation",
+      "description": "Primary customizable wedding invitation configuration containing couple details, event schedules, venues, story, and gift info.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase UID of the invitation owner"
+        },
+        "brideNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "groomNickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "brideFullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "groomFullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "brideParents": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "groomParents": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "brideBio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "groomBio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "weddingDateISO": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "akadDateLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "akadTimeLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "akadVenueName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "akadAddress": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "akadMapUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "resepsiDateLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "resepsiTimeLabel": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "resepsiVenueName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "resepsiAddress": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "resepsiMapUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "openingQuote": {
+          "type": "string",
+          "maxLength": 450
+        },
+        "openingQuoteSource": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "loveStory": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "giftBankName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "giftAccountNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "giftAccountHolder": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "songId": {
+          "type": "string",
+          "enum": ["forever_begins", "always_only_you", "evening_sky"],
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "brideNickname",
+        "groomNickname",
+        "brideFullName",
+        "groomFullName",
+        "brideParents",
+        "groomParents",
+        "brideBio",
+        "groomBio",
+        "weddingDateISO",
+        "akadDateLabel",
+        "akadTimeLabel",
+        "akadVenueName",
+        "akadAddress",
+        "akadMapUrl",
+        "resepsiDateLabel",
+        "resepsiTimeLabel",
+        "resepsiVenueName",
+        "resepsiAddress",
+        "resepsiMapUrl",
+        "openingQuote",
+        "openingQuoteSource",
+        "loveStory",
+        "giftBankName",
+        "giftAccountNumber",
+        "giftAccountHolder",
+        "songId",
+        "updatedAt"
+      ]
+    },
+    "InvitationPhoto": {
+      "title": "InvitationPhoto",
+      "description": "Custom uploaded or linked photo for a specific invitation slot.",
+      "type": "object",
+      "properties": {
+        "invitationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slot": {
+          "type": "string",
+          "enum": ["hero", "bride", "groom", "gallery_1", "gallery_2", "gallery_3", "gallery_4"],
+          "maxLength": 32
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "invitationId",
+        "ownerId",
+        "slot",
+        "imageUrl",
+        "caption",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "GuestWish": {
+      "title": "GuestWish",
+      "description": "Guest RSVP attendance confirmation and wedding wishes.",
+      "type": "object",
+      "properties": {
+        "invitationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "attendance": {
+          "type": "string",
+          "enum": ["hadir", "tidak_hadir", "ragu"],
+          "maxLength": 20
+        },
+        "guestCount": {
+          "type": "number"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "invitationId",
+        "guestName",
+        "attendance",
+        "guestCount",
+        "message",
+        "isPublic",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Admin role assignment marker.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/WeddingInvitation" },
+      "description": "Published customizable wedding invitation document."
+    },
+    "/invitations/{invitationId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/InvitationPhoto" },
+      "description": "Customizable photo slots for the wedding invitation."
+    },
+    "/invitations/{invitationId}/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/GuestWish" },
+      "description": "Guest RSVP confirmations and wedding wishes."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Temu Janji — Undangan Pernikahan Digital",
+  "description": "Website undangan pernikahan digital dengan kustomisasi tanggal, lokasi, cerita cinta, foto pribadi, konfirmasi kehadiran (RSVP), dan buku tamu ucapan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

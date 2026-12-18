@@ -1,0 +1,202 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'safrizal.cahya@adm.dinus.ac.id';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isInvitationOwner(invitationId) {
+      return isVerifiedUser() && (
+        isAdmin() ||
+        (
+          exists(/databases/$(database)/documents/invitations/$(invitationId)) &&
+          get(/databases/$(database)/documents/invitations/$(invitationId)).data.ownerId == request.auth.uid
+        )
+      );
+    }
+
+    // Validation Blueprint: WeddingInvitation
+    function isValidInvitation(data) {
+      return data.keys().hasAll([
+        'ownerId', 'brideNickname', 'groomNickname', 'brideFullName', 'groomFullName',
+        'brideParents', 'groomParents', 'brideBio', 'groomBio', 'weddingDateISO',
+        'akadDateLabel', 'akadTimeLabel', 'akadVenueName', 'akadAddress', 'akadMapUrl',
+        'resepsiDateLabel', 'resepsiTimeLabel', 'resepsiVenueName', 'resepsiAddress', 'resepsiMapUrl',
+        'openingQuote', 'openingQuoteSource', 'loveStory',
+        'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'brideNickname', 'groomNickname', 'brideFullName', 'groomFullName',
+        'brideParents', 'groomParents', 'brideBio', 'groomBio', 'weddingDateISO',
+        'akadDateLabel', 'akadTimeLabel', 'akadVenueName', 'akadAddress', 'akadMapUrl',
+        'resepsiDateLabel', 'resepsiTimeLabel', 'resepsiVenueName', 'resepsiAddress', 'resepsiMapUrl',
+        'openingQuote', 'openingQuoteSource', 'loveStory',
+        'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.brideNickname is string && data.brideNickname.size() >= 1 && data.brideNickname.size() <= 40 &&
+      data.groomNickname is string && data.groomNickname.size() >= 1 && data.groomNickname.size() <= 40 &&
+      data.brideFullName is string && data.brideFullName.size() >= 2 && data.brideFullName.size() <= 100 &&
+      data.groomFullName is string && data.groomFullName.size() >= 2 && data.groomFullName.size() <= 100 &&
+      data.brideParents is string && data.brideParents.size() <= 160 &&
+      data.groomParents is string && data.groomParents.size() <= 160 &&
+      data.brideBio is string && data.brideBio.size() <= 240 &&
+      data.groomBio is string && data.groomBio.size() <= 240 &&
+      data.weddingDateISO is string && data.weddingDateISO.size() <= 40 &&
+      data.akadDateLabel is string && data.akadDateLabel.size() <= 80 &&
+      data.akadTimeLabel is string && data.akadTimeLabel.size() <= 60 &&
+      data.akadVenueName is string && data.akadVenueName.size() <= 120 &&
+      data.akadAddress is string && data.akadAddress.size() <= 260 &&
+      data.akadMapUrl is string && data.akadMapUrl.size() <= 400 &&
+      data.resepsiDateLabel is string && data.resepsiDateLabel.size() <= 80 &&
+      data.resepsiTimeLabel is string && data.resepsiTimeLabel.size() <= 60 &&
+      data.resepsiVenueName is string && data.resepsiVenueName.size() <= 120 &&
+      data.resepsiAddress is string && data.resepsiAddress.size() <= 260 &&
+      data.resepsiMapUrl is string && data.resepsiMapUrl.size() <= 400 &&
+      data.openingQuote is string && data.openingQuote.size() <= 450 &&
+      data.openingQuoteSource is string && data.openingQuoteSource.size() <= 120 &&
+      data.loveStory is string && data.loveStory.size() <= 1200 &&
+      data.giftBankName is string && data.giftBankName.size() <= 60 &&
+      data.giftAccountNumber is string && data.giftAccountNumber.size() <= 40 &&
+      data.giftAccountHolder is string && data.giftAccountHolder.size() <= 100 &&
+      data.songId in ['forever_begins', 'always_only_you', 'evening_sky'] &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: InvitationPhoto
+    function isValidPhoto(data, invitationId) {
+      return data.keys().hasAll([
+        'invitationId', 'ownerId', 'slot', 'imageUrl', 'caption', 'isPublic', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'invitationId', 'ownerId', 'slot', 'imageUrl', 'caption', 'isPublic', 'updatedAt'
+      ]) &&
+      data.invitationId is string && data.invitationId == invitationId && data.invitationId.size() <= 128 &&
+      data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.slot in ['hero', 'bride', 'groom', 'gallery_1', 'gallery_2', 'gallery_3', 'gallery_4'] &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 450000 &&
+      data.caption is string && data.caption.size() <= 140 &&
+      data.isPublic is bool && data.isPublic == true &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // Validation Blueprint: GuestWish
+    function isValidWish(data, invitationId) {
+      return data.keys().hasAll([
+        'invitationId', 'guestName', 'attendance', 'guestCount', 'message', 'isPublic', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'invitationId', 'guestName', 'attendance', 'guestCount', 'message', 'isPublic', 'createdAt'
+      ]) &&
+      data.invitationId is string && data.invitationId == invitationId && data.invitationId.size() <= 128 &&
+      data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 80 &&
+      data.attendance in ['hadir', 'tidak_hadir', 'ragu'] &&
+      data.guestCount is int && data.guestCount >= 1 && data.guestCount <= 10 &&
+      data.message is string && data.message.size() >= 2 && data.message.size() <= 500 &&
+      data.isPublic is bool && data.isPublic == true &&
+      data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    match /invitations/{invitationId} {
+      allow get: if isValidId(invitationId);
+      allow list: if isVerifiedUser() && (resource.data.ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(invitationId)
+        && isVerifiedUser()
+        && isValidInvitation(incoming())
+        && incoming().ownerId == request.auth.uid;
+
+      allow update: if isValidId(invitationId)
+        && isVerifiedUser()
+        && isValidInvitation(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'brideNickname', 'groomNickname', 'brideFullName', 'groomFullName',
+          'brideParents', 'groomParents', 'brideBio', 'groomBio', 'weddingDateISO',
+          'akadDateLabel', 'akadTimeLabel', 'akadVenueName', 'akadAddress', 'akadMapUrl',
+          'resepsiDateLabel', 'resepsiTimeLabel', 'resepsiVenueName', 'resepsiAddress', 'resepsiMapUrl',
+          'openingQuote', 'openingQuoteSource', 'loveStory',
+          'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(invitationId) && isAdmin();
+
+      match /photos/{photoId} {
+        allow get: if isValidId(invitationId) && isValidId(photoId) && resource.data.isPublic == true;
+        allow list: if resource.data.isPublic == true;
+
+        allow create: if isValidId(invitationId) && isValidId(photoId)
+          && isVerifiedUser()
+          && isValidPhoto(incoming(), invitationId)
+          && incoming().ownerId == request.auth.uid
+          && isInvitationOwner(invitationId);
+
+        allow update: if isValidId(invitationId) && isValidId(photoId)
+          && isVerifiedUser()
+          && isValidPhoto(incoming(), invitationId)
+          && isInvitationOwner(invitationId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().invitationId == existing().invitationId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['slot', 'imageUrl', 'caption', 'isPublic', 'updatedAt']);
+
+        allow delete: if isValidId(invitationId) && isValidId(photoId)
+          && isInvitationOwner(invitationId);
+      }
+
+      match /wishes/{wishId} {
+        allow get: if isValidId(invitationId) && isValidId(wishId) && resource.data.isPublic == true;
+        allow list: if resource.data.isPublic == true;
+
+        allow create: if isValidId(invitationId) && isValidId(wishId)
+          && isValidWish(incoming(), invitationId)
+          && exists(/databases/$(database)/documents/invitations/$(invitationId));
+
+        allow update: if false;
+
+        allow delete: if isValidId(invitationId) && isValidId(wishId)
+          && isInvitationOwner(invitationId);
+      }
+    }
+  }
+}
