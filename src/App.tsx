@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { TopBar } from './components/TopBar';
@@ -50,6 +50,7 @@ function WeddingAppContent() {
   const [removedDefaultSlots, setRemovedDefaultSlots] = useState<PhotoSlot[]>([]);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [lyricIndex, setLyricIndex] = useState(0);
+  const youtubeIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const guestTargetName = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
@@ -63,13 +64,40 @@ function WeddingAppContent() {
 
   useEffect(() => {
     const unsubscribe = romanticAudio.subscribe((playing, nextLyricIndex) => {
-      setIsPlayingMusic(playing);
-      setLyricIndex(nextLyricIndex);
+      if (invitation.songId !== 'youtube') {
+        setIsPlayingMusic(playing);
+        setLyricIndex(nextLyricIndex);
+      }
     });
     return () => {
       unsubscribe();
       romanticAudio.pause();
     };
+  }, [invitation.songId]);
+
+  useEffect(() => {
+    const handleYouTubeMessage = (event: MessageEvent) => {
+      if (
+        !event.origin.includes('youtube.com') &&
+        !event.origin.includes('youtube-nocookie.com')
+      ) {
+        return;
+      }
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (data?.event === 'infoDelivery' && typeof data?.info?.playerState === 'number') {
+          // 1 = playing, 2 = paused, 0 = ended
+          if (data.info.playerState === 1) setIsPlayingMusic(true);
+          if (data.info.playerState === 2 || data.info.playerState === 0) {
+            setIsPlayingMusic(false);
+          }
+        }
+      } catch {
+        // Ignore non-JSON postMessages
+      }
+    };
+    window.addEventListener('message', handleYouTubeMessage);
+    return () => window.removeEventListener('message', handleYouTubeMessage);
   }, []);
 
   useEffect(() => {
@@ -112,7 +140,31 @@ function WeddingAppContent() {
     };
   }, []);
 
+  const sendYouTubeCommand = (func: 'playVideo' | 'pauseVideo') => {
+    const win = youtubeIframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*');
+  };
+
+  const handleYouTubeIframeLoad = () => {
+    const win = youtubeIframeRef.current?.contentWindow;
+    if (!win) return;
+    win.postMessage(JSON.stringify({ event: 'listening' }), '*');
+  };
+
   const handleToggleMusic = () => {
+    if (invitation.songId === 'youtube') {
+      romanticAudio.pause();
+      if (isPlayingMusic) {
+        sendYouTubeCommand('pauseVideo');
+        setIsPlayingMusic(false);
+      } else {
+        sendYouTubeCommand('playVideo');
+        setIsPlayingMusic(true);
+      }
+      return;
+    }
+
     if (isPlayingMusic) {
       romanticAudio.pause();
     } else {
@@ -122,7 +174,13 @@ function WeddingAppContent() {
 
   const handleSelectSong = (songId: RomanticSongId) => {
     handleUpdateInvitation({ songId });
-    romanticAudio.setSong(songId);
+    if (songId === 'youtube') {
+      romanticAudio.pause();
+      setIsPlayingMusic(false);
+    } else {
+      sendYouTubeCommand('pauseVideo');
+      romanticAudio.setSong(songId);
+    }
   };
 
   const handleUpdateInvitation = (patch: Partial<WeddingInvitation>) => {
@@ -276,7 +334,9 @@ function WeddingAppContent() {
             guestTargetName={guestTargetName}
             isPlayingMusic={isPlayingMusic}
             lyricIndex={lyricIndex}
+            youtubeIframeRef={youtubeIframeRef}
             onToggleMusic={handleToggleMusic}
+            onYouTubeIframeLoad={handleYouTubeIframeLoad}
           />
 
           <CoupleSection
@@ -319,6 +379,7 @@ function WeddingAppContent() {
 
       <WeddingMusicPlayer
         songId={invitation.songId}
+        youtubeUrl={invitation.youtubeUrl}
         isPlaying={isPlayingMusic}
         lyricIndex={lyricIndex}
         onTogglePlay={handleToggleMusic}

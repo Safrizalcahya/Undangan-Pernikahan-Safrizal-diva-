@@ -23,7 +23,7 @@ import {
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 const INVITATION_ID = 'main';
-const LOCAL_DRAFT_KEY = 'temu_janji_draft_v2';
+const LOCAL_DRAFT_KEY = 'temu_janji_draft_v3';
 
 function clip(value: string, maxLength: number): string {
   return value.trim().slice(0, maxLength);
@@ -57,7 +57,8 @@ export function sanitizeInvitationPayload(inv: WeddingInvitation, ownerId: strin
     giftBankName: clip(inv.giftBankName, 60),
     giftAccountNumber: clip(inv.giftAccountNumber, 40),
     giftAccountHolder: clip(inv.giftAccountHolder, 100),
-    songId: inv.songId || 'forever_begins',
+    songId: inv.songId || 'youtube',
+    youtubeUrl: clip(inv.youtubeUrl || DEFAULT_INVITATION.youtubeUrl, 400),
     updatedAt: serverTimestamp(),
   };
 }
@@ -172,9 +173,13 @@ export async function loadWeddingFromCloud(): Promise<LoadedWeddingState> {
         giftAccountNumber: String(data.giftAccountNumber ?? ''),
         giftAccountHolder: String(data.giftAccountHolder ?? ''),
         songId:
-          data.songId === 'always_only_you' || data.songId === 'evening_sky'
+          data.songId === 'forever_begins' ||
+          data.songId === 'always_only_you' ||
+          data.songId === 'evening_sky' ||
+          data.songId === 'youtube'
             ? data.songId
-            : 'forever_begins',
+            : 'youtube',
+        youtubeUrl: String(data.youtubeUrl || DEFAULT_INVITATION.youtubeUrl),
       };
     }
   } catch (error) {

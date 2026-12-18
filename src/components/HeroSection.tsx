@@ -10,7 +10,11 @@ import {
 } from 'lucide-react';
 import { PhotoSlot, WeddingInvitation } from '../types/wedding';
 import { downloadWeddingCalendar } from '../lib/calendar';
-import { ROMANTIC_SONGS } from '../lib/romanticAudio';
+import {
+  extractYouTubeVideoId,
+  getYouTubeSongLabel,
+  ROMANTIC_SONGS,
+} from '../lib/romanticAudio';
 
 interface HeroSectionProps {
   invitation: WeddingInvitation;
@@ -18,7 +22,9 @@ interface HeroSectionProps {
   guestTargetName: string | null;
   isPlayingMusic: boolean;
   lyricIndex: number;
+  youtubeIframeRef: React.RefObject<HTMLIFrameElement | null>;
   onToggleMusic: () => void;
+  onYouTubeIframeLoad: () => void;
 }
 
 interface CountdownValues {
@@ -51,10 +57,25 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   guestTargetName,
   isPlayingMusic,
   lyricIndex,
+  youtubeIframeRef,
   onToggleMusic,
+  onYouTubeIframeLoad,
 }) => {
-  const activeSong = ROMANTIC_SONGS[invitation.songId] || ROMANTIC_SONGS.forever_begins;
-  const activeLyric = activeSong.lyrics[lyricIndex % activeSong.lyrics.length];
+  const isYouTube = invitation.songId === 'youtube';
+  const youtubeVideoId = useMemo(
+    () => (isYouTube ? extractYouTubeVideoId(invitation.youtubeUrl) : null),
+    [isYouTube, invitation.youtubeUrl]
+  );
+  const ytMeta = getYouTubeSongLabel(invitation.youtubeUrl);
+  const builtInSong =
+    invitation.songId !== 'youtube'
+      ? ROMANTIC_SONGS[invitation.songId] || ROMANTIC_SONGS.forever_begins
+      : null;
+
+  const activeSongTitle = isYouTube ? ytMeta.title : builtInSong!.title;
+  const activeLyric = isYouTube
+    ? ytMeta.lyric
+    : builtInSong!.lyrics[lyricIndex % builtInSong!.lyrics.length];
 
   const slides = useMemo(() => {
     const order: PhotoSlot[] = ['hero', 'gallery_1', 'gallery_2', 'gallery_3', 'gallery_4'];
@@ -147,34 +168,50 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 hadir dan memberikan doa restu pada hari bahagia pernikahan kami.
               </p>
 
-              {/* Romantic English Wedding Song Inline Bar */}
-              <div className="pt-2 border-t border-[#E5E2DC] flex items-center justify-between gap-4 max-w-[44ch]">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#1B3022]">
-                    <Music className="w-3.5 h-3.5 text-[#9A7B4F] shrink-0" aria-hidden="true" />
-                    <span className="truncate">{activeSong.title}</span>
+              {/* Romantic English Wedding Song Inline Bar + YouTube Player */}
+              <div className="pt-3 border-t border-[#E5E2DC] space-y-3 max-w-[44ch]">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#1B3022]">
+                      <Music className="w-3.5 h-3.5 text-[#9A7B4F] shrink-0" aria-hidden="true" />
+                      <span className="truncate">{activeSongTitle}</span>
+                    </div>
+                    <p className="text-xs italic text-[#56615A] truncate mt-0.5">
+                      &ldquo;{activeLyric}&rdquo;
+                    </p>
                   </div>
-                  <p className="text-xs italic text-[#56615A] truncate mt-0.5">
-                    &ldquo;{activeLyric}&rdquo;
-                  </p>
+                  <button
+                    type="button"
+                    onClick={onToggleMusic}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4CFC5] bg-white hover:bg-[#F3F1EC] text-[#1B3022] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {isPlayingMusic ? (
+                      <>
+                        <Pause className="w-3 h-3" aria-hidden="true" />
+                        <span>Jeda</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3 h-3" aria-hidden="true" />
+                        <span>Putar Lagu</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={onToggleMusic}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4CFC5] bg-white hover:bg-[#F3F1EC] text-[#1B3022] text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
-                >
-                  {isPlayingMusic ? (
-                    <>
-                      <Pause className="w-3 h-3" aria-hidden="true" />
-                      <span>Jeda</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3 h-3" aria-hidden="true" />
-                      <span>Putar Lagu</span>
-                    </>
-                  )}
-                </button>
+
+                {isYouTube && youtubeVideoId && (
+                  <div className="rounded-xl overflow-hidden border border-[#E5E2DC] bg-black aspect-video w-full max-w-[320px]">
+                    <iframe
+                      ref={youtubeIframeRef}
+                      title={activeSongTitle}
+                      src={`https://www.youtube.com/embed/${youtubeVideoId}?enablejsapi=1&loop=1&playlist=${youtubeVideoId}&rel=0&modestbranding=1`}
+                      allow="autoplay; encrypted-media; picture-in-picture"
+                      allowFullScreen
+                      onLoad={onYouTubeIframeLoad}
+                      className="w-full h-full border-0"
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
@@ -287,7 +324,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
                   {/* Slim slide selector bars */}
                   {slides.length > 1 && (
-                    <div className="flex items-center gap-1.5" role="tablist" aria-label="Pilih slide foto">
+                    <div
+                      className="flex items-center gap-1.5"
+                      role="tablist"
+                      aria-label="Pilih slide foto"
+                    >
                       {slides.map((slide, idx) => (
                         <button
                           key={slide.slot}

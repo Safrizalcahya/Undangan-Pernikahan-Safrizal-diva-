@@ -1,14 +1,57 @@
-import { RomanticSongId } from '../types/wedding';
+export type BuiltInSongId = 'forever_begins' | 'always_only_you' | 'evening_sky';
 
 export interface RomanticSongMeta {
-  id: RomanticSongId;
+  id: BuiltInSongId;
   title: string;
   subtitle: string;
   tempoBpm: number;
   lyrics: string[];
 }
 
-export const ROMANTIC_SONGS: Record<RomanticSongId, RomanticSongMeta> = {
+export function extractYouTubeVideoId(url: string): string | null {
+  try {
+    const trimmed = url.trim();
+    if (!trimmed) return null;
+    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+    const parsed = new URL(trimmed);
+    if (parsed.hostname.includes('youtu.be')) {
+      const id = parsed.pathname.replace(/^\//, '').split('/')[0];
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    const v = parsed.searchParams.get('v');
+    if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+    const parts = parsed.pathname.split('/').filter(Boolean);
+    const embedIdx = parts.findIndex((p) => p === 'embed' || p === 'shorts');
+    if (
+      embedIdx !== -1 &&
+      parts[embedIdx + 1] &&
+      /^[a-zA-Z0-9_-]{11}$/.test(parts[embedIdx + 1])
+    ) {
+      return parts[embedIdx + 1];
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function getYouTubeSongLabel(url: string): { title: string; subtitle: string; lyric: string } {
+  const id = extractYouTubeVideoId(url);
+  if (id === '_ZKliUdu4T0') {
+    return {
+      title: "Nothing's Gonna Change My Love For You",
+      subtitle: 'Romantic English Wedding Song · YouTube',
+      lyric: "Nothing's gonna change my love for you, you oughta know by now how much I love you.",
+    };
+  }
+  return {
+    title: 'Lagu Pilihan Mempelai',
+    subtitle: 'Musik Latar Undangan · YouTube',
+    lyric: 'Playing romantic wedding soundtrack from YouTube.',
+  };
+}
+
+export const ROMANTIC_SONGS: Record<BuiltInSongId, RomanticSongMeta> = {
   forever_begins: {
     id: 'forever_begins',
     title: 'Forever Begins Today',
@@ -60,7 +103,7 @@ function midiToHz(midi: number): number {
 }
 
 // Warm romantic progressions per song
-const SONG_ARRANGEMENTS: Record<RomanticSongId, NoteStep[]> = {
+const SONG_ARRANGEMENTS: Record<BuiltInSongId, NoteStep[]> = {
   // F Major lush romantic ballad
   forever_begins: [
     { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 2 }, // Fmaj7
@@ -125,7 +168,7 @@ class RomanticAudioEngine {
   private masterGain: GainNode | null = null;
   private reverbNode: ConvolverNode | null = null;
   private playing = false;
-  private currentSongId: RomanticSongId = 'forever_begins';
+  private currentSongId: BuiltInSongId = 'forever_begins';
   private stepIndex = 0;
   private timerId: number | null = null;
   private onStateChange: ((playing: boolean, lyricIndex: number) => void) | null = null;
@@ -256,7 +299,7 @@ class RomanticAudioEngine {
     }, stepDurSec * 1000);
   }
 
-  public async play(songId?: RomanticSongId): Promise<void> {
+  public async play(songId?: BuiltInSongId): Promise<void> {
     if (songId) {
       this.currentSongId = songId;
     }
@@ -293,7 +336,7 @@ class RomanticAudioEngine {
     this.onStateChange?.(false, lyricIndex);
   }
 
-  public setSong(songId: RomanticSongId): void {
+  public setSong(songId: BuiltInSongId): void {
     const wasPlaying = this.playing;
     this.currentSongId = songId;
     this.stepIndex = 0;

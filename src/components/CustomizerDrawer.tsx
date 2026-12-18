@@ -21,7 +21,12 @@ import {
   WeddingInvitation,
 } from '../types/wedding';
 import { compressImageFile } from '../lib/imageCompression';
-import { ROMANTIC_SONGS } from '../lib/romanticAudio';
+import {
+  BuiltInSongId,
+  extractYouTubeVideoId,
+  getYouTubeSongLabel,
+  ROMANTIC_SONGS,
+} from '../lib/romanticAudio';
 
 type EditorTab = 'mempelai' | 'acara' | 'foto' | 'publikasi';
 
@@ -575,7 +580,59 @@ export const CustomizerDrawer: React.FC<CustomizerDrawerProps> = ({
                 </div>
 
                 <div className="space-y-2">
-                  {(Object.keys(ROMANTIC_SONGS) as RomanticSongId[]).map((id) => {
+                  {/* YouTube Song Option */}
+                  <div
+                    className={`w-full text-left p-3.5 rounded-lg border transition-colors ${
+                      invitation.songId === 'youtube'
+                        ? 'border-[#1B3022] bg-[#F5F3EE]'
+                        : 'border-[#E5E2DC] bg-[#FAF9F6] hover:bg-[#F3F1EC]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectSong('youtube')}
+                      className="w-full text-left"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-medium text-[#1B3022]">
+                          {getYouTubeSongLabel(invitation.youtubeUrl).title}
+                        </span>
+                        {invitation.songId === 'youtube' && (
+                          <span className="text-xs font-medium text-[#5B6D5B]">Dipilih</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#56615A] mt-0.5">
+                        {getYouTubeSongLabel(invitation.youtubeUrl).subtitle}
+                      </p>
+                    </button>
+
+                    <div className="mt-3 space-y-1">
+                      <label className="block text-[11px] text-[#56615A]">
+                        Link Lagu YouTube
+                      </label>
+                      <input
+                        type="url"
+                        maxLength={400}
+                        value={invitation.youtubeUrl}
+                        onChange={(e) => {
+                          onUpdateInvitation({
+                            songId: 'youtube',
+                            youtubeUrl: e.target.value,
+                          });
+                        }}
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        className="w-full px-3 py-1.5 text-xs bg-white border border-[#D4CFC5] rounded-lg"
+                      />
+                      {invitation.youtubeUrl && !extractYouTubeVideoId(invitation.youtubeUrl) && (
+                        <p className="text-[11px] text-[#8B2626]">
+                          Format link YouTube tidak dikenali. Gunakan link youtube.com atau
+                          youtu.be.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {(Object.keys(ROMANTIC_SONGS) as BuiltInSongId[]).map((id) => {
                     const track = ROMANTIC_SONGS[id];
                     const selected = invitation.songId === id;
                     return (
