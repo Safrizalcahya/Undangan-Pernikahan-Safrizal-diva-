@@ -57,7 +57,7 @@ service cloud.firestore {
         'akadDateLabel', 'akadTimeLabel', 'akadVenueName', 'akadAddress', 'akadMapUrl',
         'resepsiDateLabel', 'resepsiTimeLabel', 'resepsiVenueName', 'resepsiAddress', 'resepsiMapUrl',
         'openingQuote', 'openingQuoteSource', 'loveStory',
-        'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'youtubeUrl', 'updatedAt'
+        'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
         'ownerId', 'brideNickname', 'groomNickname', 'brideFullName', 'groomFullName',
@@ -65,7 +65,7 @@ service cloud.firestore {
         'akadDateLabel', 'akadTimeLabel', 'akadVenueName', 'akadAddress', 'akadMapUrl',
         'resepsiDateLabel', 'resepsiTimeLabel', 'resepsiVenueName', 'resepsiAddress', 'resepsiMapUrl',
         'openingQuote', 'openingQuoteSource', 'loveStory',
-        'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'youtubeUrl', 'updatedAt'
+        'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'updatedAt'
       ]) &&
       data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
       data.brideNickname is string && data.brideNickname.size() >= 1 && data.brideNickname.size() <= 40 &&
@@ -93,8 +93,7 @@ service cloud.firestore {
       data.giftBankName is string && data.giftBankName.size() <= 60 &&
       data.giftAccountNumber is string && data.giftAccountNumber.size() <= 40 &&
       data.giftAccountHolder is string && data.giftAccountHolder.size() <= 100 &&
-      data.songId in ['youtube', 'forever_begins', 'always_only_you', 'evening_sky'] &&
-      data.youtubeUrl is string && data.youtubeUrl.size() <= 400 &&
+      data.songId in ['nothings_gonna_change', 'forever_begins', 'always_only_you', 'evening_sky'] &&
       data.updatedAt is timestamp && data.updatedAt == request.time;
     }
 
@@ -158,7 +157,7 @@ service cloud.firestore {
           'akadDateLabel', 'akadTimeLabel', 'akadVenueName', 'akadAddress', 'akadMapUrl',
           'resepsiDateLabel', 'resepsiTimeLabel', 'resepsiVenueName', 'resepsiAddress', 'resepsiMapUrl',
           'openingQuote', 'openingQuoteSource', 'loveStory',
-          'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'youtubeUrl', 'updatedAt'
+          'giftBankName', 'giftAccountNumber', 'giftAccountHolder', 'songId', 'updatedAt'
         ]);
 
       allow delete: if isValidId(invitationId) && isAdmin();

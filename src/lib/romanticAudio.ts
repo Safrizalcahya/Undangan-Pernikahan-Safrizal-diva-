@@ -1,57 +1,26 @@
-export type BuiltInSongId = 'forever_begins' | 'always_only_you' | 'evening_sky';
+import { RomanticSongId } from '../types/wedding';
 
 export interface RomanticSongMeta {
-  id: BuiltInSongId;
+  id: RomanticSongId;
   title: string;
   subtitle: string;
   tempoBpm: number;
   lyrics: string[];
 }
 
-export function extractYouTubeVideoId(url: string): string | null {
-  try {
-    const trimmed = url.trim();
-    if (!trimmed) return null;
-    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-    const parsed = new URL(trimmed);
-    if (parsed.hostname.includes('youtu.be')) {
-      const id = parsed.pathname.replace(/^\//, '').split('/')[0];
-      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
-    }
-    const v = parsed.searchParams.get('v');
-    if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
-    const parts = parsed.pathname.split('/').filter(Boolean);
-    const embedIdx = parts.findIndex((p) => p === 'embed' || p === 'shorts');
-    if (
-      embedIdx !== -1 &&
-      parts[embedIdx + 1] &&
-      /^[a-zA-Z0-9_-]{11}$/.test(parts[embedIdx + 1])
-    ) {
-      return parts[embedIdx + 1];
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function getYouTubeSongLabel(url: string): { title: string; subtitle: string; lyric: string } {
-  const id = extractYouTubeVideoId(url);
-  if (id === '_ZKliUdu4T0') {
-    return {
-      title: "Nothing's Gonna Change My Love For You",
-      subtitle: 'Romantic English Wedding Song · YouTube',
-      lyric: "Nothing's gonna change my love for you, you oughta know by now how much I love you.",
-    };
-  }
-  return {
-    title: 'Lagu Pilihan Mempelai',
-    subtitle: 'Musik Latar Undangan · YouTube',
-    lyric: 'Playing romantic wedding soundtrack from YouTube.',
-  };
-}
-
-export const ROMANTIC_SONGS: Record<BuiltInSongId, RomanticSongMeta> = {
+export const ROMANTIC_SONGS: Record<RomanticSongId, RomanticSongMeta> = {
+  nothings_gonna_change: {
+    id: 'nothings_gonna_change',
+    title: "Nothing's Gonna Change My Love For You",
+    subtitle: 'Romantic English Piano & Strings Ballad',
+    tempoBpm: 72,
+    lyrics: [
+      "Nothing's gonna change my love for you, you oughta know by now how much I love you.",
+      "One thing you can be sure of, I'll never ask for more than your love.",
+      "The world may change my whole life through, but nothing's gonna change my love for you.",
+      'If I had to live my life without you near me, the days would all be empty.',
+    ],
+  },
   forever_begins: {
     id: 'forever_begins',
     title: 'Forever Begins Today',
@@ -97,69 +66,112 @@ interface NoteStep {
   beats: number;
 }
 
-// MIDI note to Hz
 function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-// Warm romantic progressions per song
-const SONG_ARRANGEMENTS: Record<BuiltInSongId, NoteStep[]> = {
-  // F Major lush romantic ballad
+const SONG_ARRANGEMENTS: Record<RomanticSongId, NoteStep[]> = {
+  // "Nothing's Gonna Change My Love For You" arrangement in F Major (Chorus + Verse)
+  nothings_gonna_change: [
+    // "No-thing's gon-na change my love for you"
+    { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 0.75 }, // F
+    { melody: 69, bass: null, chord: [], beats: 0.75 },
+    { melody: 69, bass: null, chord: [], beats: 0.5 },
+    { melody: 67, bass: 40, chord: [52, 55, 60, 64], beats: 0.75 }, // C/E
+    { melody: 65, bass: null, chord: [], beats: 0.75 },
+    { melody: 67, bass: null, chord: [], beats: 0.5 },
+    { melody: 69, bass: 50, chord: [53, 57, 60, 62], beats: 1.5 }, // Dm7
+    { melody: 65, bass: null, chord: [], beats: 1.5 },
+    // "You ought-a know by now how much I love you"
+    { melody: 65, bass: 46, chord: [53, 58, 62, 65], beats: 0.5 }, // Bbmaj7
+    { melody: 67, bass: null, chord: [], beats: 0.5 },
+    { melody: 69, bass: null, chord: [], beats: 0.5 },
+    { melody: 70, bass: null, chord: [], beats: 0.75 },
+    { melody: 69, bass: 45, chord: [52, 55, 57, 60], beats: 0.75 }, // Am7
+    { melody: 67, bass: null, chord: [], beats: 0.5 },
+    { melody: 65, bass: 43, chord: [53, 55, 58, 62], beats: 1 }, // Gm7
+    { melody: 67, bass: 48, chord: [55, 58, 60, 64], beats: 2 }, // C7
+    // "One thing you can be sure of, I'll nev-er ask for more than your love"
+    { melody: 67, bass: 48, chord: [55, 60, 64, 67], beats: 0.75 },
+    { melody: 69, bass: null, chord: [], beats: 0.75 },
+    { melody: 70, bass: 46, chord: [53, 58, 62, 65], beats: 0.75 },
+    { melody: 69, bass: null, chord: [], beats: 0.75 },
+    { melody: 67, bass: 45, chord: [52, 57, 60, 64], beats: 1 },
+    { melody: 65, bass: 50, chord: [53, 57, 60, 62], beats: 0.75 },
+    { melody: 64, bass: null, chord: [], beats: 0.75 },
+    { melody: 65, bass: 43, chord: [53, 55, 58, 62], beats: 0.75 },
+    { melody: 67, bass: 48, chord: [55, 58, 60, 64], beats: 1.75 },
+    // "No-thing's gon-na change my love for you"
+    { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 0.75 },
+    { melody: 69, bass: null, chord: [], beats: 0.75 },
+    { melody: 69, bass: null, chord: [], beats: 0.5 },
+    { melody: 67, bass: 40, chord: [52, 55, 60, 64], beats: 0.75 },
+    { melody: 65, bass: null, chord: [], beats: 0.75 },
+    { melody: 67, bass: null, chord: [], beats: 0.5 },
+    { melody: 69, bass: 50, chord: [53, 57, 60, 62], beats: 1.25 },
+    { melody: 72, bass: 45, chord: [55, 60, 64, 69], beats: 1.75 },
+    // "The world may change my whole life through, but no-thing's gon-na change my love for you"
+    { melody: 72, bass: 46, chord: [53, 58, 62, 65], beats: 0.75 },
+    { melody: 70, bass: null, chord: [], beats: 0.75 },
+    { melody: 69, bass: null, chord: [], beats: 0.75 },
+    { melody: 67, bass: 48, chord: [55, 58, 60, 64], beats: 0.75 },
+    { melody: 65, bass: 41, chord: [53, 57, 60, 65], beats: 1.25 },
+    { melody: 67, bass: 48, chord: [55, 58, 60, 64], beats: 1 },
+    { melody: 65, bass: 41, chord: [53, 57, 60, 65], beats: 3 },
+  ],
   forever_begins: [
-    { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 2 }, // Fmaj7
+    { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 2 },
     { melody: 72, bass: null, chord: [], beats: 1 },
     { melody: 74, bass: null, chord: [], beats: 1 },
-    { melody: 72, bass: 48, chord: [55, 60, 64, 67], beats: 2 }, // C/E -> C
+    { melody: 72, bass: 48, chord: [55, 60, 64, 67], beats: 2 },
     { melody: 69, bass: null, chord: [], beats: 2 },
-    { melody: 67, bass: 50, chord: [57, 62, 65, 69], beats: 2 }, // Dm7
+    { melody: 67, bass: 50, chord: [57, 62, 65, 69], beats: 2 },
     { melody: 69, bass: null, chord: [], beats: 1 },
     { melody: 70, bass: null, chord: [], beats: 1 },
-    { melody: 69, bass: 46, chord: [53, 58, 62, 65], beats: 2 }, // Bbmaj7
+    { melody: 69, bass: 46, chord: [53, 58, 62, 65], beats: 2 },
     { melody: 65, bass: null, chord: [], beats: 2 },
-    { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 1.5 }, // F
+    { melody: 69, bass: 41, chord: [53, 57, 60, 65], beats: 1.5 },
     { melody: 72, bass: null, chord: [], beats: 0.5 },
-    { melody: 77, bass: 45, chord: [57, 60, 64, 69], beats: 2 }, // Am7
-    { melody: 76, bass: 46, chord: [53, 58, 62, 65], beats: 2 }, // Bbmaj7
+    { melody: 77, bass: 45, chord: [57, 60, 64, 69], beats: 2 },
+    { melody: 76, bass: 46, chord: [53, 58, 62, 65], beats: 2 },
     { melody: 74, bass: null, chord: [], beats: 2 },
-    { melody: 72, bass: 48, chord: [55, 60, 64, 67], beats: 2 }, // Csus4 -> C
+    { melody: 72, bass: 48, chord: [55, 60, 64, 67], beats: 2 },
     { melody: 70, bass: null, chord: [], beats: 1 },
     { melody: 69, bass: null, chord: [], beats: 1 },
-    { melody: 65, bass: 41, chord: [53, 57, 60, 65], beats: 4 }, // F resolve
+    { melody: 65, bass: 41, chord: [53, 57, 60, 65], beats: 4 },
   ],
-  // C Major tender processional
   always_only_you: [
-    { melody: 64, bass: 48, chord: [55, 60, 64, 67], beats: 2 }, // C
+    { melody: 64, bass: 48, chord: [55, 60, 64, 67], beats: 2 },
     { melody: 67, bass: null, chord: [], beats: 1 },
     { melody: 72, bass: null, chord: [], beats: 1 },
-    { melody: 71, bass: 43, chord: [55, 59, 62, 67], beats: 2 }, // G/B
+    { melody: 71, bass: 43, chord: [55, 59, 62, 67], beats: 2 },
     { melody: 67, bass: null, chord: [], beats: 2 },
-    { melody: 69, bass: 45, chord: [57, 60, 64, 69], beats: 2 }, // Am7
+    { melody: 69, bass: 45, chord: [57, 60, 64, 69], beats: 2 },
     { melody: 67, bass: null, chord: [], beats: 1 },
     { melody: 64, bass: null, chord: [], beats: 1 },
-    { melody: 65, bass: 41, chord: [53, 57, 60, 65], beats: 2 }, // Fmaj7
+    { melody: 65, bass: 41, chord: [53, 57, 60, 65], beats: 2 },
     { melody: 64, bass: null, chord: [], beats: 2 },
-    { melody: 62, bass: 50, chord: [53, 57, 60, 62], beats: 2 }, // Dm7
+    { melody: 62, bass: 50, chord: [53, 57, 60, 62], beats: 2 },
     { melody: 65, bass: null, chord: [], beats: 1 },
     { melody: 69, bass: null, chord: [], beats: 1 },
-    { melody: 67, bass: 43, chord: [55, 59, 62, 67], beats: 3 }, // G7
+    { melody: 67, bass: 43, chord: [55, 59, 62, 67], beats: 3 },
     { melody: 62, bass: null, chord: [], beats: 1 },
-    { melody: 60, bass: 48, chord: [55, 60, 64, 67], beats: 4 }, // C
+    { melody: 60, bass: 48, chord: [55, 60, 64, 67], beats: 4 },
   ],
-  // G Major dreamy waltz
   evening_sky: [
-    { melody: 71, bass: 43, chord: [55, 59, 62, 67], beats: 2 }, // Gmaj7
+    { melody: 71, bass: 43, chord: [55, 59, 62, 67], beats: 2 },
     { melody: 74, bass: null, chord: [], beats: 1 },
-    { melody: 71, bass: 47, chord: [54, 59, 62, 66], beats: 2 }, // Bm7
+    { melody: 71, bass: 47, chord: [54, 59, 62, 66], beats: 2 },
     { melody: 69, bass: null, chord: [], beats: 1 },
-    { melody: 67, bass: 48, chord: [55, 60, 64, 67], beats: 2 }, // Cmaj7
+    { melody: 67, bass: 48, chord: [55, 60, 64, 67], beats: 2 },
     { melody: 71, bass: null, chord: [], beats: 1 },
-    { melody: 69, bass: 50, chord: [57, 62, 66, 69], beats: 3 }, // D
-    { melody: 74, bass: 40, chord: [55, 59, 62, 67], beats: 2 }, // Em7
+    { melody: 69, bass: 50, chord: [57, 62, 66, 69], beats: 3 },
+    { melody: 74, bass: 40, chord: [55, 59, 62, 67], beats: 2 },
     { melody: 76, bass: null, chord: [], beats: 1 },
-    { melody: 74, bass: 48, chord: [55, 60, 64, 67], beats: 2 }, // Cmaj7
+    { melody: 74, bass: 48, chord: [55, 60, 64, 67], beats: 2 },
     { melody: 71, bass: null, chord: [], beats: 1 },
-    { melody: 69, bass: 50, chord: [57, 62, 66, 69], beats: 3 }, // Dsus4
-    { melody: 67, bass: 43, chord: [55, 59, 62, 67], beats: 3 }, // G
+    { melody: 69, bass: 50, chord: [57, 62, 66, 69], beats: 3 },
+    { melody: 67, bass: 43, chord: [55, 59, 62, 67], beats: 3 },
   ],
 };
 
@@ -168,21 +180,22 @@ class RomanticAudioEngine {
   private masterGain: GainNode | null = null;
   private reverbNode: ConvolverNode | null = null;
   private playing = false;
-  private currentSongId: BuiltInSongId = 'forever_begins';
+  private currentSongId: RomanticSongId = 'nothings_gonna_change';
   private stepIndex = 0;
   private timerId: number | null = null;
   private onStateChange: ((playing: boolean, lyricIndex: number) => void) | null = null;
 
   private ensureContext(): AudioContext {
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
 
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.001;
       this.masterGain.connect(this.ctx.destination);
 
-      // Gentle stereo hall reverb impulse
       const sampleRate = this.ctx.sampleRate;
       const length = Math.floor(sampleRate * 2.4);
       const impulse = this.ctx.createBuffer(2, length, sampleRate);
@@ -230,7 +243,7 @@ class RomanticAudioEngine {
     filter.connect(gain);
 
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(velocity, startTime + 0.028);
+    gain.gain.linearRampToValueAtTime(velocity, startTime + 0.025);
     gain.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec);
 
     gain.connect(this.masterGain);
@@ -281,16 +294,16 @@ class RomanticAudioEngine {
     const now = this.ctx.currentTime + 0.04;
 
     if (step.melody !== null) {
-      this.playPianoNote(step.melody, now, stepDurSec * 1.45, 0.22);
+      this.playPianoNote(step.melody, now, Math.max(0.55, stepDurSec * 1.45), 0.22);
     }
     if (step.bass !== null) {
-      this.playWarmPadNote(step.bass, now, stepDurSec * 2.2, 0.14);
+      this.playWarmPadNote(step.bass, now, Math.max(1.2, stepDurSec * 2.4), 0.14);
     }
     step.chord.forEach((note, idx) => {
-      this.playPianoNote(note, now + idx * 0.055, stepDurSec * 1.8, 0.065);
+      this.playPianoNote(note, now + idx * 0.05, Math.max(0.9, stepDurSec * 1.8), 0.065);
     });
 
-    const lyricIndex = Math.floor(this.stepIndex / 4) % song.lyrics.length;
+    const lyricIndex = Math.floor(this.stepIndex / 8) % song.lyrics.length;
     this.onStateChange?.(true, lyricIndex);
 
     this.stepIndex = (this.stepIndex + 1) % sequence.length;
@@ -299,7 +312,7 @@ class RomanticAudioEngine {
     }, stepDurSec * 1000);
   }
 
-  public async play(songId?: BuiltInSongId): Promise<void> {
+  public async play(songId?: RomanticSongId): Promise<void> {
     if (songId) {
       this.currentSongId = songId;
     }
@@ -314,8 +327,11 @@ class RomanticAudioEngine {
     this.playing = true;
     if (this.masterGain) {
       this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
-      this.masterGain.gain.setValueAtTime(Math.max(0.001, this.masterGain.gain.value), ctx.currentTime);
-      this.masterGain.gain.linearRampToValueAtTime(0.68, ctx.currentTime + 0.6);
+      this.masterGain.gain.setValueAtTime(
+        Math.max(0.001, this.masterGain.gain.value),
+        ctx.currentTime
+      );
+      this.masterGain.gain.linearRampToValueAtTime(0.68, ctx.currentTime + 0.5);
     }
     this.scheduleNextStep();
   }
@@ -332,11 +348,11 @@ class RomanticAudioEngine {
       this.masterGain.gain.linearRampToValueAtTime(0.0001, this.ctx.currentTime + 0.35);
     }
     const song = ROMANTIC_SONGS[this.currentSongId];
-    const lyricIndex = Math.floor(this.stepIndex / 4) % song.lyrics.length;
+    const lyricIndex = Math.floor(this.stepIndex / 8) % song.lyrics.length;
     this.onStateChange?.(false, lyricIndex);
   }
 
-  public setSong(songId: BuiltInSongId): void {
+  public setSong(songId: RomanticSongId): void {
     const wasPlaying = this.playing;
     this.currentSongId = songId;
     this.stepIndex = 0;
@@ -352,10 +368,6 @@ class RomanticAudioEngine {
         this.onStateChange = null;
       }
     };
-  }
-
-  public isPlaying(): boolean {
-    return this.playing;
   }
 }
 

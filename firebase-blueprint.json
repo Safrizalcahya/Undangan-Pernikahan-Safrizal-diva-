@@ -117,12 +117,8 @@
         },
         "songId": {
           "type": "string",
-          "enum": ["youtube", "forever_begins", "always_only_you", "evening_sky"],
+          "enum": ["nothings_gonna_change", "forever_begins", "always_only_you", "evening_sky"],
           "maxLength": 40
-        },
-        "youtubeUrl": {
-          "type": "string",
-          "maxLength": 400
         },
         "updatedAt": {
           "type": "string",
@@ -157,7 +153,6 @@
         "giftAccountNumber",
         "giftAccountHolder",
         "songId",
-        "youtubeUrl",
         "updatedAt"
       ]
     },

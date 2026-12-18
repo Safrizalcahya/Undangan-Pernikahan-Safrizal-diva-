@@ -10,7 +10,7 @@ export type PhotoSlot =
 export type AttendanceStatus = 'hadir' | 'tidak_hadir' | 'ragu';
 
 export type RomanticSongId =
-  | 'youtube'
+  | 'nothings_gonna_change'
   | 'forever_begins'
   | 'always_only_you'
   | 'evening_sky';
@@ -43,7 +43,6 @@ export interface WeddingInvitation {
   giftAccountNumber: string;
   giftAccountHolder: string;
   songId: RomanticSongId;
-  youtubeUrl: string;
 }
 
 export interface InvitationPhoto {
@@ -136,6 +135,5 @@ export const DEFAULT_INVITATION: WeddingInvitation = {
   giftBankName: 'Bank BCA',
   giftAccountNumber: '0098765432',
   giftAccountHolder: 'Mauluddiva Maslikah',
-  songId: 'youtube',
-  youtubeUrl: 'https://www.youtube.com/watch?v=_ZKliUdu4T0',
+  songId: 'nothings_gonna_change',
 };
